@@ -13,7 +13,7 @@ void setup() {
   myStepper.setSpeed(9);
   Serial.begin(9600);
   Serial.println("Stepper system ready. Commands:");
-  Serial.println("F90 = Forward 90°, B45 = Backward 45°, STOP = halt, START = resume");
+  Serial.println("F90 = Forward 90°, B45 = Backward 45°, STOP = stop, START = resume");
 }
 
 void loop() {
