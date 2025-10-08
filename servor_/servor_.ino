@@ -1,13 +1,13 @@
 #include <Stepper.h>
-const int DEFAULT_STEPS_PER_REV = 2048;    // default theoretical value
+const int DEFAULT_STEPS_PER_REV = 2048;
 Stepper myStepper(DEFAULT_STEPS_PER_REV, 8, 10, 9, 11);
 String inputString = "";
 bool stringComplete = false;
-float stepsPerRev = DEFAULT_STEPS_PER_REV; // can be changed via command (calibration)
-long currentPositionSteps = 0;              // keeps track of position (in steps)
+float stepsPerRev = DEFAULT_STEPS_PER_REV;
+long currentPositionSteps = 0;
 void setup() {
   Serial.begin(9600);
-  myStepper.setSpeed(10); // default RPM
+  myStepper.setSpeed(10);
   Serial.println("Ready. Examples:");
   Serial.println("rotate 90 degrees clockwise");
   Serial.println("rotate 45 degrees counterclockwise");
@@ -23,28 +23,25 @@ void loop() {
     cmd.trim();
     cmd.toLowerCase();
     if (cmd.startsWith("rotate")) {
-      // find degree token (accept "degrees", "degree", "deg")
       int degIndex = cmd.indexOf("degrees");
       if (degIndex < 0) degIndex = cmd.indexOf("degree");
       if (degIndex < 0) degIndex = cmd.indexOf("deg");
       if (degIndex > 0) {
-        String numStr = cmd.substring(7, degIndex); // between "rotate " and "degrees"
+        String numStr = cmd.substring(7, degIndex);
         numStr.trim();
         int degrees = numStr.toInt();
         if (degrees > 0) {
-          // detect direction: check "counterclockwise" first to avoid substring bug
-          int dir = 0; // +1 = clockwise, -1 = counterclockwise
+          int dir = 0;
           if (cmd.indexOf("counterclockwise") >= 0 || cmd.indexOf("ccw") >= 0) dir = +1;
           else if (cmd.indexOf("clockwise") >= 0 || cmd.indexOf("cw") >= 0) dir = -2;
           if (dir == 0) {
             Serial.println("Specify direction: clockwise or counterclockwise (or cw/ccw)");
           } else {
-            if (dir < 0) myStepper.setSpeed(12);  // clockwise
+            if (dir < 0) myStepper.setSpeed(12);
             else myStepper.setSpeed(5);
-            long steps = (long)(( (float)degrees * stepsPerRev / 360.0 ) + 0.5); // rounded
+            long steps = (long)(( (float)degrees * stepsPerRev / 360.0 ) + 0.5);
             myStepper.step(dir * steps);
             currentPositionSteps += (dir * steps);
-            // keep position in range [0, stepsPerRev)
             long spr = (long)stepsPerRev;
             currentPositionSteps %= spr;
             if (currentPositionSteps < 0) currentPositionSteps += spr;
